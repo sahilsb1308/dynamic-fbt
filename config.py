@@ -8,7 +8,7 @@ except ImportError:
     pass
 
 SHOP = "swiss-beauty-dev.myshopify.com"
-SHOPIFY_TOKEN = os.environ["SHOPIFY_TOKEN"]
+SHOPIFY_TOKEN = os.environ.get("SHOPIFY_TOKEN", "")
 SHOPIFY_HEADERS = {"X-Shopify-Access-Token": SHOPIFY_TOKEN}
 API_BASE = f"https://{SHOP}/admin/api/2024-01"
 TOKEN_GENERATE_URL = "https://backgroundprocessor.swiss-custom.site/api/public/token/generate"

@@ -33,7 +33,6 @@ jobs:
       - name: Run FBT pipeline
         run: python run_pipeline.py
         env:
-          SHOPIFY_TOKEN: ${{ secrets.SHOPIFY_TOKEN }}
           TOKEN_GENERATE_KEY: ${{ secrets.TOKEN_GENERATE_KEY }}
           GOOGLE_SERVICE_ACCOUNT_FILE: /tmp/service_account.json
           FBT_DATA_DIR: /tmp/fbt_data

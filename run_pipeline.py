@@ -16,10 +16,27 @@ import sys
 import os
 import time
 import subprocess
+import requests
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PYTHON = sys.executable
+
+
+def refresh_shopify_token():
+    """Fetch a fresh Shopify token and inject it into the process environment."""
+    from config import TOKEN_GENERATE_URL, TOKEN_GENERATE_KEY
+    resp = requests.post(
+        TOKEN_GENERATE_URL,
+        headers={"Authorization": TOKEN_GENERATE_KEY, "Content-Type": "application/json"},
+        json={"scopes": ["read_all_orders", "read_products", "read_inventory", "read_orders"]},
+        timeout=30,
+    )
+    resp.raise_for_status()
+    token = resp.json()["data"]["token"]
+    os.environ["SHOPIFY_TOKEN"] = token
+    print(f"  Token refreshed (len={len(token)})")
+    return token
 
 
 def step(name, script):
@@ -40,6 +57,9 @@ def main():
     start = datetime.now(timezone.utc)
     print(f"\nFBT Pipeline — {start.strftime('%Y-%m-%d %H:%M UTC')}")
     print(f"Data dir: {os.environ.get('FBT_DATA_DIR', os.path.expanduser('~/.fbt_data'))}")
+
+    print("\n--- Refreshing Shopify token ---")
+    refresh_shopify_token()
 
     timings = {}
 
