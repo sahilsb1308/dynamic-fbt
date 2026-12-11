@@ -1,0 +1,28 @@
+# Service account credentials — never commit
+product-master-*.json
+*service_account*.json
+*.json.bak
+
+# Local data cache
+.fbt_data/
+~/.fbt_data/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+.venv/
+venv/
+
+# Secrets
+.env
+
+# macOS
+.DS_Store
+
+# Old / superseded pipeline scripts
+fbt_pipeline_v2.py
+fbt_pipeline_v3.py
+push_initial.py
+format_sheet.py
