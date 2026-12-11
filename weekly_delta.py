@@ -42,10 +42,38 @@ def fetch_orders_in_range(start_dt, end_dt):
     }
     page = 0
     while url:
-        resp = requests.get(url, headers=SHOPIFY_HEADERS, params=params if page == 0 else None)
-        if resp.status_code == 429:
-            time.sleep(2)
-            continue
+        for attempt in range(6):
+            try:
+                resp = requests.get(
+                    url, headers=SHOPIFY_HEADERS,
+                    params=params if page == 0 else None, timeout=30
+                )
+            except Exception as e:
+                print(f"    Request error (attempt {attempt+1}): {e}")
+                time.sleep(5 * (attempt + 1))
+                continue
+
+            if resp.status_code == 429:
+                wait = int(resp.headers.get("Retry-After", 10))
+                print(f"    Rate limited — sleeping {wait}s...")
+                time.sleep(wait)
+                continue
+
+            if resp.status_code != 200:
+                print(f"    HTTP {resp.status_code} — retrying in {5*(attempt+1)}s. Body: {resp.text[:200]}")
+                time.sleep(5 * (attempt + 1))
+                continue
+
+            if not resp.text.strip():
+                print(f"    Empty response (attempt {attempt+1}) — retrying in 10s...")
+                time.sleep(10)
+                continue
+
+            break
+        else:
+            print(f"    Giving up after 6 attempts for {start_dt.date()}–{end_dt.date()}")
+            return orders
+
         data = resp.json().get("orders", [])
         orders.extend(data)
         page += 1
@@ -56,6 +84,7 @@ def fetch_orders_in_range(start_dt, end_dt):
             if 'rel="next"' in part:
                 url = part.split(";")[0].strip().strip("<>")
                 break
+        time.sleep(0.5)  # stay under Shopify rate limit between pages
     return orders
 
 def extract_pairs(orders, now):
