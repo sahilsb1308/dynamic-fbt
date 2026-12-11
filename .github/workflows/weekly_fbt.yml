@@ -2,8 +2,8 @@ name: Weekly FBT Pipeline
 
 on:
   schedule:
-    # Every Sunday at 02:00 UTC (07:30 IST)
-    - cron: "0 2 * * 0"
+    # Every Monday at 12:00 PM IST = 06:30 UTC
+    - cron: "30 6 * * 1"
   workflow_dispatch:  # allow manual runs from GitHub UI
 
 jobs:
